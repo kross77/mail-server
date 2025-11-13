@@ -1,0 +1,67 @@
+# fly.toml app configuration file generated for withbelarus-mail-server on 2025-11-14T00:49:17+02:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'withbelarus-mail-server'
+primary_region = 'arn'
+
+[build]
+
+[[mounts]]
+  source = 'data'
+  destination = '/data'
+
+
+# SMTP (required for receiving mail)
+[[services]]
+    internal_port = 80
+    protocol = "tcp"
+    processes = ["app"]
+    auto_stop_machines = 'suspend'
+    auto_start_machines = true
+    min_machines_running = 0
+    force_https = false
+    [[services.ports]]
+        port = 80
+        handlers = ["http"]
+    [[services.ports]]
+        port = 80
+        handlers = ["tls", "http"]
+
+# SMTP (required for receiving mail)
+[[services]]
+    internal_port = 25
+    protocol = "tcp"
+    processes = ["app"]
+    [[services.ports]]
+        port = 25
+
+# SMTPS
+[[services]]
+    internal_port = 465
+    protocol = "tcp"
+    processes = ["app"]
+    [[services.ports]]
+        port = 465
+
+# Submission (587) — sending e-mail from apps
+[[services]]
+    internal_port = 587
+    protocol = "tcp"
+    processes = ["app"]
+    [[services.ports]]
+        port = 587
+
+# IMAPS (993)
+[[services]]
+    internal_port = 993
+    protocol = "tcp"
+    processes = ["app"]
+    [[services.ports]]
+        port = 993
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
